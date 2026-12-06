@@ -92,7 +92,9 @@ export default function PhongTro() {
   }, [hienThongBao, locDayTro, locTrangThai, tuKhoa]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { void taiDuLieu(); }, 250);
+    const timer = window.setTimeout(() => {
+      void taiDuLieu();
+    }, 250);
     return () => window.clearTimeout(timer);
   }, [taiDuLieu]);
 
@@ -168,7 +170,8 @@ export default function PhongTro() {
       loaiPhong: form.loaiPhong,
       tang: Number(form.tang),
       giaThue: Number(form.giaThue),
-      tienCocMacDinh: form.tienCocMacDinh !== '' ? Number(form.tienCocMacDinh) : Number(form.giaThue),
+      tienCocMacDinh:
+        form.tienCocMacDinh !== '' ? Number(form.tienCocMacDinh) : Number(form.giaThue),
       dienTich: Number(form.dienTich),
       soNguoiToiDa: Number(form.soNguoiToiDa),
       trangThai: form.trangThai,
@@ -219,7 +222,8 @@ export default function PhongTro() {
         <div>
           <h2 className="pt-title">Quản lý Phòng trọ</h2>
           <p className="pt-subtitle">
-            Theo dõi sơ đồ tầng, giá thuê, tiện nghi và trạng thái từng phòng (Trống / Đang ở / Bảo trì)
+            Theo dõi sơ đồ tầng, giá thuê, tiện nghi và trạng thái từng phòng (Trống / Đang ở / Bảo
+            trì)
           </p>
         </div>
         <button className="pt-btn-primary" onClick={moFormThem}>
@@ -252,7 +256,11 @@ export default function PhongTro() {
       {/* Thanh công cụ lọc & chuyển chế độ xem */}
       <div className="pt-toolbar">
         <div className="pt-filters">
-          <select className="pt-select" value={locDayTro} onChange={(e) => setLocDayTro(e.target.value)}>
+          <select
+            className="pt-select"
+            value={locDayTro}
+            onChange={(e) => setLocDayTro(e.target.value)}
+          >
             <option value="">-- Tất cả dãy trọ --</option>
             {danhSachDay.map((d) => (
               <option key={d._id} value={d._id}>
@@ -261,7 +269,11 @@ export default function PhongTro() {
             ))}
           </select>
 
-          <select className="pt-select" value={locTrangThai} onChange={(e) => setLocTrangThai(e.target.value)}>
+          <select
+            className="pt-select"
+            value={locTrangThai}
+            onChange={(e) => setLocTrangThai(e.target.value)}
+          >
             <option value="">-- Tất cả trạng thái --</option>
             <option value="TRONG">Trống</option>
             <option value="DANG_O">Đang ở</option>
@@ -315,11 +327,15 @@ export default function PhongTro() {
                     <div>
                       <div className="pt-room-top">
                         <span className="pt-room-number">{p.soPhong}</span>
-                        <span className={`pt-badge ${p.trangThai}`}>{TRANG_THAI_LABEL[p.trangThai]}</span>
+                        <span className={`pt-badge ${p.trangThai}`}>
+                          {TRANG_THAI_LABEL[p.trangThai]}
+                        </span>
                       </div>
                       <div className="pt-room-meta">{p.dayTroId?.tenDayTro || 'Dãy trọ'}</div>
                       <div className="pt-room-meta">{nhanLoaiPhong(p.loaiPhong)}</div>
-                      <div className="pt-room-price">{p.giaThue?.toLocaleString('vi-VN')} đ/tháng</div>
+                      <div className="pt-room-price">
+                        {p.giaThue?.toLocaleString('vi-VN')} đ/tháng
+                      </div>
                       <div className="pt-room-meta">
                         Diện tích: {p.dienTich}m² • Tối đa {p.soNguoiToiDa} người
                       </div>
@@ -369,7 +385,9 @@ export default function PhongTro() {
                   <td>{p.dienTich} m²</td>
                   <td>{p.giaThue?.toLocaleString('vi-VN')} đ</td>
                   <td>
-                    <span className={`pt-badge ${p.trangThai}`}>{TRANG_THAI_LABEL[p.trangThai]}</span>
+                    <span className={`pt-badge ${p.trangThai}`}>
+                      {TRANG_THAI_LABEL[p.trangThai]}
+                    </span>
                   </td>
                   <td>
                     <div style={{ display: 'flex', gap: '6px' }}>
@@ -396,7 +414,9 @@ export default function PhongTro() {
         <div className="pt-modal-overlay">
           <div className="pt-modal">
             <div className="pt-modal-header">
-              <h3 style={{ margin: 0 }}>{idDangSua ? 'Cập nhật phòng trọ' : 'Thêm phòng trọ mới'}</h3>
+              <h3 style={{ margin: 0 }}>
+                {idDangSua ? 'Cập nhật phòng trọ' : 'Thêm phòng trọ mới'}
+              </h3>
               <button className="pt-close-btn" onClick={() => setMoModalForm(false)}>
                 ✕
               </button>
@@ -427,9 +447,13 @@ export default function PhongTro() {
                   value={form.loaiPhong}
                   onChange={(e) => setForm({ ...form, loaiPhong: e.target.value })}
                 >
-                  <option value="" disabled>Chọn loại phòng</option>
+                  <option value="" disabled>
+                    Chọn loại phòng
+                  </option>
                   {LOAI_PHONG_OPTIONS.map((item) => (
-                    <option key={item.value} value={item.value}>{item.label}</option>
+                    <option key={item.value} value={item.value}>
+                      {item.label}
+                    </option>
                   ))}
                 </select>
               </div>
@@ -517,7 +541,9 @@ export default function PhongTro() {
                   onChange={(e) => setForm({ ...form, trangThai: e.target.value })}
                 >
                   <option value="TRONG">Trống (Sẵn sàng cho thuê)</option>
-                  <option value="DANG_O" disabled={form.trangThai !== 'DANG_O'}>Đang ở (theo hợp đồng)</option>
+                  <option value="DANG_O" disabled={form.trangThai !== 'DANG_O'}>
+                    Đang ở (theo hợp đồng)
+                  </option>
                   <option value="BAO_TRI">Đang bảo trì / sửa chữa</option>
                 </select>
               </div>
@@ -554,7 +580,11 @@ export default function PhongTro() {
               </div>
 
               <div className="pt-modal-footer">
-                <button type="button" className="pt-btn-outline" onClick={() => setMoModalForm(false)}>
+                <button
+                  type="button"
+                  className="pt-btn-outline"
+                  onClick={() => setMoModalForm(false)}
+                >
                   Hủy
                 </button>
                 <button type="submit" className="pt-btn-primary" disabled={dangLuu}>
@@ -585,8 +615,10 @@ export default function PhongTro() {
               </span>
             </p>
             <p className="pt-room-meta">
-              <strong>Loại phòng:</strong> {nhanLoaiPhong(phongChiTiet.loaiPhong)} • <strong>Vị trí:</strong> Tầng {phongChiTiet.tang} • <strong>Diện tích:</strong> {phongChiTiet.dienTich} m² •{' '}
-              <strong>Tối đa:</strong> {phongChiTiet.soNguoiToiDa} người
+              <strong>Loại phòng:</strong> {nhanLoaiPhong(phongChiTiet.loaiPhong)} •{' '}
+              <strong>Vị trí:</strong> Tầng {phongChiTiet.tang} • <strong>Diện tích:</strong>{' '}
+              {phongChiTiet.dienTich} m² • <strong>Tối đa:</strong> {phongChiTiet.soNguoiToiDa}{' '}
+              người
             </p>
             <p className="pt-room-meta">
               <strong>Giá thuê:</strong> {phongChiTiet.giaThue?.toLocaleString('vi-VN')} đ/tháng •{' '}
@@ -604,13 +636,26 @@ export default function PhongTro() {
             )}
 
             {phongChiTiet.hopDongHieuLuc ? (
-              <div style={{ marginTop: '14px', padding: '12px', background: '#fffbeb', borderRadius: '8px', border: '1px solid #fde68a' }}>
-                <strong style={{ color: '#92400e', fontSize: '14px' }}>Hợp đồng đang hiệu lực</strong>
+              <div
+                style={{
+                  marginTop: '14px',
+                  padding: '12px',
+                  background: '#fffbeb',
+                  borderRadius: '8px',
+                  border: '1px solid #fde68a',
+                }}
+              >
+                <strong style={{ color: '#92400e', fontSize: '14px' }}>
+                  Hợp đồng đang hiệu lực
+                </strong>
                 <p className="pt-room-meta" style={{ marginTop: '6px' }}>
-                  Người thuê đại diện: <strong>{phongChiTiet.hopDongHieuLuc.nguoiThueId?.hoTen || 'Khách thuê'}</strong> ({phongChiTiet.hopDongHieuLuc.nguoiThueId?.soDienThoai || '-'})
+                  Người thuê đại diện:{' '}
+                  <strong>{phongChiTiet.hopDongHieuLuc.nguoiThueId?.hoTen || 'Khách thuê'}</strong>{' '}
+                  ({phongChiTiet.hopDongHieuLuc.nguoiThueId?.soDienThoai || '-'})
                 </p>
                 <p className="pt-room-meta">
-                  Thời hạn: {new Date(phongChiTiet.hopDongHieuLuc.ngayBatDau).toLocaleDateString('vi-VN')} -{' '}
+                  Thời hạn:{' '}
+                  {new Date(phongChiTiet.hopDongHieuLuc.ngayBatDau).toLocaleDateString('vi-VN')} -{' '}
                   {new Date(phongChiTiet.hopDongHieuLuc.ngayKetThuc).toLocaleDateString('vi-VN')}
                 </p>
               </div>

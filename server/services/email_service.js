@@ -30,7 +30,11 @@ async function guiMaXacMinhEmail(email, maXacMinh) {
     from,
     to: email,
     subject: 'Mã xác minh email - StaySync',
-    text: `Mã xác minh email StaySync của bạn là ${maXacMinh}. Mã có hiệu lực trong 10 phút. Nếu bạn không tạo tài khoản, hãy bỏ qua email này.`,
+    text: [
+      `Mã xác minh email StaySync của bạn là ${maXacMinh}.`,
+      'Mã có hiệu lực trong 10 phút.',
+      'Nếu bạn không tạo tài khoản, hãy bỏ qua email này.',
+    ].join(' '),
     html: `
       <div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#18283f;line-height:1.6">
         <h2 style="color:#102b73">Xác minh email StaySync</h2>

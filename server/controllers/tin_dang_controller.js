@@ -15,9 +15,7 @@ function themDieuKienHoac(filter, dieuKien) {
 
 function chuanHoaHinhAnh(hinhAnh) {
   if (!Array.isArray(hinhAnh)) return [];
-  return hinhAnh
-    .map((anh) => (typeof anh === 'string' ? anh : anh?.url))
-    .filter(Boolean);
+  return hinhAnh.map((anh) => (typeof anh === 'string' ? anh : anh?.url)).filter(Boolean);
 }
 
 function chuanHoaPhongTro(phong) {
@@ -37,20 +35,25 @@ function chuanHoaTinDang(tin) {
   const diaChi = tin.diaChi || {};
   const khuVucCu = tin.khuVuc || {};
   const diaChiDayTro = tin.dayTroId?.diaChi || {};
-  const diaChiDayDu = khuVucCu.diaChiDayDu || [
-    diaChi.soNhaDuong || diaChiDayTro.soNhaDuong,
-    diaChi.phuongXa || diaChiDayTro.phuongXa,
-    diaChi.quanHuyen || diaChiDayTro.quanHuyen,
-    diaChi.tinhThanh || diaChiDayTro.tinhThanh,
-  ].filter(Boolean).join(', ');
+  const diaChiDayDu =
+    khuVucCu.diaChiDayDu ||
+    [
+      diaChi.soNhaDuong || diaChiDayTro.soNhaDuong,
+      diaChi.phuongXa || diaChiDayTro.phuongXa,
+      diaChi.quanHuyen || diaChiDayTro.quanHuyen,
+      diaChi.tinhThanh || diaChiDayTro.tinhThanh,
+    ]
+      .filter(Boolean)
+      .join(', ');
 
-  const dayTro = tin.dayTroId && typeof tin.dayTroId === 'object'
-    ? {
-        ...tin.dayTroId,
-        tenDayTro: tin.dayTroId.tenDayTro || tin.dayTroId.tenDay || '',
-        tienIchChung: tin.dayTroId.tienIchChung || tin.dayTroId.tienIch || [],
-      }
-    : tin.dayTroId;
+  const dayTro =
+    tin.dayTroId && typeof tin.dayTroId === 'object'
+      ? {
+          ...tin.dayTroId,
+          tenDayTro: tin.dayTroId.tenDayTro || tin.dayTroId.tenDay || '',
+          tienIchChung: tin.dayTroId.tienIchChung || tin.dayTroId.tienIch || [],
+        }
+      : tin.dayTroId;
 
   return {
     ...tin,
@@ -81,28 +84,41 @@ async function layIdsPhongDangTrong() {
   });
 }
 
-
 const layDanhSachTinDang = async (req, res, next) => {
   try {
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
     const limit = Math.min(100, Math.max(parseInt(req.query.limit, 10) || 20, 1));
 
-    const tuKhoa = escapeRegex(String(req.query['tu-khoa'] || '').trim().slice(0, 100));
-    const tinh = escapeRegex(String(req.query.tinh || '').trim().slice(0, 100));
-    const quan = escapeRegex(String(req.query.quan || '').trim().slice(0, 100));
+    const tuKhoa = escapeRegex(
+      String(req.query['tu-khoa'] || '')
+        .trim()
+        .slice(0, 100),
+    );
+    const tinh = escapeRegex(
+      String(req.query.tinh || '')
+        .trim()
+        .slice(0, 100),
+    );
+    const quan = escapeRegex(
+      String(req.query.quan || '')
+        .trim()
+        .slice(0, 100),
+    );
     const giaTu = req.query['gia-tu'] !== undefined ? Number(req.query['gia-tu']) : null;
     const giaDen = req.query['gia-den'] !== undefined ? Number(req.query['gia-den']) : null;
-    const dienTichTu = req.query['dien-tich-tu'] !== undefined ? Number(req.query['dien-tich-tu']) : null;
-    const dienTichDen = req.query['dien-tich-den'] !== undefined ? Number(req.query['dien-tich-den']) : null;
+    const dienTichTu =
+      req.query['dien-tich-tu'] !== undefined ? Number(req.query['dien-tich-tu']) : null;
+    const dienTichDen =
+      req.query['dien-tich-den'] !== undefined ? Number(req.query['dien-tich-den']) : null;
     const lat = req.query.lat !== undefined ? Number(req.query.lat) : null;
     const lng = req.query.lng !== undefined ? Number(req.query.lng) : null;
-    const banKinhKm = req.query['ban-kinh-km'] !== undefined ? Number(req.query['ban-kinh-km']) : null;
+    const banKinhKm =
+      req.query['ban-kinh-km'] !== undefined ? Number(req.query['ban-kinh-km']) : null;
     const sapXep = req.query['sap-xep'] || 'moi-nhat';
     const cuaToi = req.query['cua-toi'] === 'true';
     const { trangThai } = req.query;
 
     const filter = {};
-
 
     if (cuaToi) {
       if (!req.user || req.user.vaiTro !== 'CHU_TRO') {
@@ -115,7 +131,6 @@ const layDanhSachTinDang = async (req, res, next) => {
       filter.chuTroId = req.user._id;
       if (trangThai) filter.trangThai = trangThai;
     } else {
-
       filter.trangThai = { $in: TRANG_THAI_TIN_CONG_KHAI };
       const phongTrongIds = await layIdsPhongDangTrong();
       filter.phongTroId = { $in: phongTrongIds };
@@ -151,22 +166,18 @@ const layDanhSachTinDang = async (req, res, next) => {
       const khoangGia = {};
       if (giaTu !== null && !Number.isNaN(giaTu)) khoangGia.$gte = giaTu;
       if (giaDen !== null && !Number.isNaN(giaDen)) khoangGia.$lte = giaDen;
-      themDieuKienHoac(filter, [
-        { giaChoThue: khoangGia },
-        { giaThue: khoangGia },
-      ]);
+      themDieuKienHoac(filter, [{ giaChoThue: khoangGia }, { giaThue: khoangGia }]);
     }
 
-    if ((dienTichTu !== null && !Number.isNaN(dienTichTu)) || (dienTichDen !== null && !Number.isNaN(dienTichDen))) {
+    if (
+      (dienTichTu !== null && !Number.isNaN(dienTichTu)) ||
+      (dienTichDen !== null && !Number.isNaN(dienTichDen))
+    ) {
       const khoangDienTich = {};
       if (dienTichTu !== null && !Number.isNaN(dienTichTu)) khoangDienTich.$gte = dienTichTu;
       if (dienTichDen !== null && !Number.isNaN(dienTichDen)) khoangDienTich.$lte = dienTichDen;
-      themDieuKienHoac(filter, [
-        { dienTich: khoangDienTich },
-        { dienTichM2: khoangDienTich },
-      ]);
+      themDieuKienHoac(filter, [{ dienTich: khoangDienTich }, { dienTichM2: khoangDienTich }]);
     }
-
 
     if (
       lat !== null &&
@@ -193,7 +204,13 @@ const layDanhSachTinDang = async (req, res, next) => {
     const total = await TinDangPhong.countDocuments(filter);
     const totalPages = Math.ceil(total / limit) || 1;
     const danhSach = await TinDangPhong.find(filter)
-      .populate('phongTroId', 'soPhong tenPhong loaiPhong tang giaThue tienCocGoiY tienCocMacDinh dienTich dienTichM2 noiThat tienIch hinhAnh soNguoiToiDa trangThai tinhTrang')
+      .populate(
+        'phongTroId',
+        [
+          'soPhong tenPhong loaiPhong tang giaThue tienCocGoiY tienCocMacDinh',
+          'dienTich dienTichM2 noiThat tienIch hinhAnh soNguoiToiDa trangThai tinhTrang',
+        ].join(' '),
+      )
       .populate('dayTroId', 'tenDayTro tenDay diaChi tienIchChung tienIch')
       .populate('chuTroId', 'hoTen soDienThoai')
       .sort(sortOption)
@@ -219,7 +236,6 @@ const layDanhSachTinDang = async (req, res, next) => {
   }
 };
 
-
 const layChiTietTinDang = async (req, res, next) => {
   try {
     const phongTrongIds = await layIdsPhongDangTrong();
@@ -230,18 +246,23 @@ const layChiTietTinDang = async (req, res, next) => {
         phongTroId: { $in: phongTrongIds },
       },
       { $inc: { luotXem: 1 } },
-      { new: true }
+      { new: true },
     )
       .populate({
         path: 'phongTroId',
-        select: 'soPhong tenPhong loaiPhong tang giaThue tienCocGoiY tienCocMacDinh dienTich dienTichM2 soNguoiToiDa noiThat tienIch hinhAnh trangThai tinhTrang',
+        select: [
+          'soPhong tenPhong loaiPhong tang giaThue tienCocGoiY tienCocMacDinh dienTich dienTichM2',
+          'soNguoiToiDa noiThat tienIch hinhAnh trangThai tinhTrang',
+        ].join(' '),
       })
       .populate('dayTroId', 'tenDayTro tenDay diaChi tienIchChung tienIch quyDinhChung viTri')
       .populate('chuTroId', 'hoTen soDienThoai email')
       .lean();
 
     if (!tinDang || !tinDang.phongTroId) {
-      return res.status(404).json({ success: false, message: 'Không tìm thấy tin đăng đang hiển thị.', data: null });
+      return res
+        .status(404)
+        .json({ success: false, message: 'Không tìm thấy tin đăng đang hiển thị.', data: null });
     }
 
     return res.status(200).json({
@@ -256,22 +277,35 @@ const layChiTietTinDang = async (req, res, next) => {
 
 const taoTinDang = async (req, res, next) => {
   try {
-    const { phongTroId, tieuDe, moTaChiTiet, giaChoThue, dienTich, hinhAnh, soDienThoaiLienHe } = req.body;
+    const { phongTroId, tieuDe, moTaChiTiet, giaChoThue, dienTich, hinhAnh, soDienThoaiLienHe } =
+      req.body;
 
-    if (!phongTroId || !tieuDe || !moTaChiTiet || !soDienThoaiLienHe || !Array.isArray(hinhAnh) || hinhAnh.length === 0) {
+    if (
+      !phongTroId ||
+      !tieuDe ||
+      !moTaChiTiet ||
+      !soDienThoaiLienHe ||
+      !Array.isArray(hinhAnh) ||
+      hinhAnh.length === 0
+    ) {
       return res.status(400).json({
         success: false,
-        message: 'Vui lòng nhập đầy đủ phòng, tiêu đề, mô tả, số điện thoại liên hệ và ít nhất 1 hình ảnh.',
+        message:
+          'Vui lòng nhập đầy đủ phòng, tiêu đề, mô tả, số điện thoại liên hệ và ít nhất 1 hình ảnh.',
         data: null,
       });
     }
 
     const phong = await PhongTro.findById(phongTroId);
     if (!phong) {
-      return res.status(404).json({ success: false, message: 'Phòng trọ không tồn tại.', data: null });
+      return res
+        .status(404)
+        .json({ success: false, message: 'Phòng trọ không tồn tại.', data: null });
     }
     if (String(phong.chuTroId) !== String(req.user._id)) {
-      return res.status(403).json({ success: false, message: 'Bạn không sở hữu phòng trọ này.', data: null });
+      return res
+        .status(403)
+        .json({ success: false, message: 'Bạn không sở hữu phòng trọ này.', data: null });
     }
     if (phong.trangThai !== 'TRONG') {
       return res.status(400).json({
@@ -283,7 +317,12 @@ const taoTinDang = async (req, res, next) => {
 
     const dayTro = await DayTro.findById(phong.dayTroId);
     const diaChiDayDu = dayTro
-      ? [dayTro.diaChi?.soNhaDuong, dayTro.diaChi?.phuongXa, dayTro.diaChi?.quanHuyen, dayTro.diaChi?.tinhThanh]
+      ? [
+          dayTro.diaChi?.soNhaDuong,
+          dayTro.diaChi?.phuongXa,
+          dayTro.diaChi?.quanHuyen,
+          dayTro.diaChi?.tinhThanh,
+        ]
           .filter(Boolean)
           .join(', ')
       : '';
@@ -317,15 +356,20 @@ const taoTinDang = async (req, res, next) => {
   }
 };
 
-
 const capNhatTinDang = async (req, res, next) => {
   try {
     const tinDang = await TinDangPhong.findById(req.params.maTinDang);
     if (!tinDang) {
-      return res.status(404).json({ success: false, message: 'Không tìm thấy tin đăng.', data: null });
+      return res
+        .status(404)
+        .json({ success: false, message: 'Không tìm thấy tin đăng.', data: null });
     }
     if (String(tinDang.chuTroId) !== String(req.user._id)) {
-      return res.status(403).json({ success: false, message: 'Bạn không có quyền chỉnh sửa tin đăng này.', data: null });
+      return res.status(403).json({
+        success: false,
+        message: 'Bạn không có quyền chỉnh sửa tin đăng này.',
+        data: null,
+      });
     }
 
     const { tieuDe, moTaChiTiet, giaChoThue, dienTich, hinhAnh, soDienThoaiLienHe } = req.body;
@@ -349,15 +393,20 @@ const capNhatTinDang = async (req, res, next) => {
   }
 };
 
-
 const doiTrangThaiTinDang = async (req, res, next) => {
   try {
     const tinDang = await TinDangPhong.findById(req.params.maTinDang);
     if (!tinDang) {
-      return res.status(404).json({ success: false, message: 'Không tìm thấy tin đăng.', data: null });
+      return res
+        .status(404)
+        .json({ success: false, message: 'Không tìm thấy tin đăng.', data: null });
     }
     if (String(tinDang.chuTroId) !== String(req.user._id)) {
-      return res.status(403).json({ success: false, message: 'Bạn không có quyền thay đổi trạng thái tin này.', data: null });
+      return res.status(403).json({
+        success: false,
+        message: 'Bạn không có quyền thay đổi trạng thái tin này.',
+        data: null,
+      });
     }
 
     const trangThaiMoi =
@@ -370,7 +419,6 @@ const doiTrangThaiTinDang = async (req, res, next) => {
         data: null,
       });
     }
-
 
     if (trangThaiMoi === 'DANG_HIEN_THI') {
       const phong = await PhongTro.findById(tinDang.phongTroId);
@@ -396,15 +444,18 @@ const doiTrangThaiTinDang = async (req, res, next) => {
   }
 };
 
-
 const xoaTinDang = async (req, res, next) => {
   try {
     const tinDang = await TinDangPhong.findById(req.params.maTinDang);
     if (!tinDang) {
-      return res.status(404).json({ success: false, message: 'Không tìm thấy tin đăng.', data: null });
+      return res
+        .status(404)
+        .json({ success: false, message: 'Không tìm thấy tin đăng.', data: null });
     }
     if (String(tinDang.chuTroId) !== String(req.user._id)) {
-      return res.status(403).json({ success: false, message: 'Bạn không có quyền xóa tin đăng này.', data: null });
+      return res
+        .status(403)
+        .json({ success: false, message: 'Bạn không có quyền xóa tin đăng này.', data: null });
     }
 
     await tinDang.deleteOne();

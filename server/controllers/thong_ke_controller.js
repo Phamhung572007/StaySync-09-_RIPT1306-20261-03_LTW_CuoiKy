@@ -22,7 +22,9 @@ async function tongQuan(req, res) {
   const ketThucThang = layMocThang(batDauThang.getUTCFullYear(), batDauThang.getUTCMonth() + 2);
   const [rooms, unpaid, paymentTotals, pendingVisits, contracts] = await Promise.all([
     PhongTro.find({ chuTroId }).select('trangThai').lean(),
-    HoaDon.find({ chuTroId, trangThai: { $nin: ['DA_THANH_TOAN', 'HUY'] } }).select('tongTien daThanhToan').lean(),
+    HoaDon.find({ chuTroId, trangThai: { $nin: ['DA_THANH_TOAN', 'HUY'] } })
+      .select('tongTien daThanhToan')
+      .lean(),
     HoaDon.aggregate([
       { $match: { chuTroId, trangThai: { $ne: 'HUY' } } },
       { $unwind: '$lichSuThanhToan' },
@@ -33,9 +35,15 @@ async function tongQuan(req, res) {
     HopDong.find({ chuTroId, trangThai: 'HIEU_LUC' }).select('nguoiThueId danhSachNguoiO').lean(),
   ]);
   const occupiedRooms = rooms.filter((room) => room.trangThai === 'DANG_O').length;
-  const tenantIds = new Set(contracts.flatMap((contract) => [contract.nguoiThueId, ...(contract.danhSachNguoiO || [])]
-    .filter(Boolean).map(String)));
-  const outstanding = unpaid.reduce((sum, invoice) => sum + Math.max(0, invoice.tongTien - invoice.daThanhToan), 0);
+  const tenantIds = new Set(
+    contracts.flatMap((contract) =>
+      [contract.nguoiThueId, ...(contract.danhSachNguoiO || [])].filter(Boolean).map(String),
+    ),
+  );
+  const outstanding = unpaid.reduce(
+    (sum, invoice) => sum + Math.max(0, invoice.tongTien - invoice.daThanhToan),
+    0,
+  );
   const revenue = paymentTotals[0]?.doanhThu || 0;
   return guiThanhCong(res, {
     message: 'Đã tải thống kê tổng quan.',
@@ -68,13 +76,23 @@ async function doanhThu(req, res) {
               $map: {
                 input: '$lichSuThanhToan',
                 as: 'payment',
-                in: { amount: '$$payment.soTien', date: { $ifNull: ['$$payment.thanhToanLuc', '$ngayLap'] }, legacy: false },
+                in: {
+                  amount: '$$payment.soTien',
+                  date: { $ifNull: ['$$payment.thanhToanLuc', '$ngayLap'] },
+                  legacy: false,
+                },
               },
             },
             {
               $cond: [
                 { $gt: [{ $ifNull: ['$daThanhToan', 0] }, 0] },
-                [{ amount: '$daThanhToan', date: { $ifNull: ['$updatedAt', '$ngayLap'] }, legacy: true }],
+                [
+                  {
+                    amount: '$daThanhToan',
+                    date: { $ifNull: ['$updatedAt', '$ngayLap'] },
+                    legacy: true,
+                  },
+                ],
                 [],
               ],
             },
@@ -92,18 +110,45 @@ async function doanhThu(req, res) {
         hoaDonIds: { $addToSet: '$_id' },
       },
     },
-    { $project: { _id: 0, thang: '$_id', doanhThu: 1, soGiaoDich: 1, soHoaDon: { $size: '$hoaDonIds' } } },
+    {
+      $project: {
+        _id: 0,
+        thang: '$_id',
+        doanhThu: 1,
+        soGiaoDich: 1,
+        soHoaDon: { $size: '$hoaDonIds' },
+      },
+    },
   ]);
-  const rows = Array.from({ length: 12 }, (_, index) => ({ thang: index + 1, doanhThu: 0, soGiaoDich: 0, soHoaDon: 0 }));
-  for (const item of revenueByMonth) rows[item.thang - 1] = { thang: item.thang, doanhThu: item.doanhThu, soGiaoDich: item.soGiaoDich, soHoaDon: item.soHoaDon };
-  return guiThanhCong(res, { message: `Đã tải doanh thu năm ${nam}.`, data: rows, meta: { nam, donViTien: 'VND' } });
+  const rows = Array.from({ length: 12 }, (_, index) => ({
+    thang: index + 1,
+    doanhThu: 0,
+    soGiaoDich: 0,
+    soHoaDon: 0,
+  }));
+  for (const item of revenueByMonth)
+    rows[item.thang - 1] = {
+      thang: item.thang,
+      doanhThu: item.doanhThu,
+      soGiaoDich: item.soGiaoDich,
+      soHoaDon: item.soHoaDon,
+    };
+  return guiThanhCong(res, {
+    message: `Đã tải doanh thu năm ${nam}.`,
+    data: rows,
+    meta: { nam, donViTien: 'VND' },
+  });
 }
 
 async function phongNoTien(req, res) {
   const chuTroId = new mongoose.Types.ObjectId(String(layNguoiDungId(req)));
   const byRoom = await HoaDon.aggregate([
     { $match: { chuTroId, trangThai: { $nin: ['DA_THANH_TOAN', 'HUY'] } } },
-    { $addFields: { conNo: { $max: [0, { $subtract: ['$tongTien', { $ifNull: ['$daThanhToan', 0] }] }] } } },
+    {
+      $addFields: {
+        conNo: { $max: [0, { $subtract: ['$tongTien', { $ifNull: ['$daThanhToan', 0] }] }] },
+      },
+    },
     { $match: { conNo: { $gt: 0 } } },
     { $sort: { hanThanhToan: 1 } },
     {
@@ -113,8 +158,12 @@ async function phongNoTien(req, res) {
         tongCongNo: { $sum: '$conNo' },
         hoaDons: {
           $push: {
-            _id: '$_id', thang: '$thang', nam: '$nam', conNo: '$conNo',
-            hanThanhToan: '$hanThanhToan', trangThai: '$trangThai',
+            _id: '$_id',
+            thang: '$thang',
+            nam: '$nam',
+            conNo: '$conNo',
+            hanThanhToan: '$hanThanhToan',
+            trangThai: '$trangThai',
           },
         },
       },
@@ -124,8 +173,12 @@ async function phongNoTien(req, res) {
   const roomIds = byRoom.map((item) => item._id);
   const [map, tenants, readings] = await Promise.all([
     layPhongMap(roomIds),
-    NguoiThue.find({ chuTroId, phongId: { $in: roomIds } }).select('phongId hoTen').lean(),
-    ChiSoDienNuoc.find({ chuTroId, phongTroId: { $in: roomIds } }).sort({ nam: -1, thang: -1 }).lean(),
+    NguoiThue.find({ chuTroId, phongId: { $in: roomIds } })
+      .select('phongId hoTen')
+      .lean(),
+    ChiSoDienNuoc.find({ chuTroId, phongTroId: { $in: roomIds } })
+      .sort({ nam: -1, thang: -1 })
+      .lean(),
   ]);
   const tenantMap = new Map();
   for (const tenant of tenants) {
@@ -149,7 +202,11 @@ async function phongNoTien(req, res) {
       hoaDons: item.hoaDons,
     };
   });
-  return guiThanhCong(res, { message: 'Đã tải danh sách phòng còn nợ.', data, meta: { total: data.length } });
+  return guiThanhCong(res, {
+    message: 'Đã tải danh sách phòng còn nợ.',
+    data,
+    meta: { total: data.length },
+  });
 }
 
 async function layBanDieuPhoiPhong(req, res) {
@@ -157,11 +214,14 @@ async function layBanDieuPhoiPhong(req, res) {
   const { page, limit, skip } = layPhanTrang(req.query);
   const filter = { chuTroId };
   if (req.query.dayTroId) {
-    if (!mongoose.Types.ObjectId.isValid(req.query.dayTroId)) throw taoLoiHttp(400, 'Mã dãy trọ không hợp lệ.');
+    if (!mongoose.Types.ObjectId.isValid(req.query.dayTroId))
+      throw taoLoiHttp(400, 'Mã dãy trọ không hợp lệ.');
     filter.dayTroId = new mongoose.Types.ObjectId(req.query.dayTroId);
   }
   if (req.query.tuKhoa || req.query['tu-khoa']) {
-    const keyword = String(req.query.tuKhoa || req.query['tu-khoa']).trim().slice(0, 80);
+    const keyword = String(req.query.tuKhoa || req.query['tu-khoa'])
+      .trim()
+      .slice(0, 80);
     if (keyword) {
       const safeKeyword = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.soPhong = { $regex: safeKeyword, $options: 'i' };
@@ -173,19 +233,40 @@ async function layBanDieuPhoiPhong(req, res) {
   ]);
   const roomIds = rooms.map((room) => room._id);
   if (!roomIds.length) {
-    return guiThanhCong(res, { message: 'Chưa có phòng để theo dõi.', data: [], meta: { page, limit, total, totalPages: Math.ceil(total / limit) } });
+    return guiThanhCong(res, {
+      message: 'Chưa có phòng để theo dõi.',
+      data: [],
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    });
   }
-  const dayIds = [...new Map(rooms.filter((room) => room.dayTroId).map((room) => [String(room.dayTroId), room.dayTroId])).values()];
+  const dayIds = [
+    ...new Map(
+      rooms.filter((room) => room.dayTroId).map((room) => [String(room.dayTroId), room.dayTroId]),
+    ).values(),
+  ];
   const [buildings, tenants, readings, invoices] = await Promise.all([
-    DayTro.find({ _id: { $in: dayIds }, chuTroId }).select('tenDayTro').lean(),
-    NguoiThue.find({ chuTroId, phongId: { $in: roomIds } }).select('phongId hoTen').lean(),
+    DayTro.find({ _id: { $in: dayIds }, chuTroId })
+      .select('tenDayTro')
+      .lean(),
+    NguoiThue.find({ chuTroId, phongId: { $in: roomIds } })
+      .select('phongId hoTen')
+      .lean(),
     ChiSoDienNuoc.find({ chuTroId, phongTroId: { $in: roomIds } })
       .select('phongTroId thang nam ngayGhi dien.tieuThu nuoc.tieuThu')
-      .sort({ nam: -1, thang: -1, ngayGhi: -1 }).lean(),
-    HoaDon.find({ chuTroId, phongTroId: { $in: roomIds }, trangThai: { $nin: ['DA_THANH_TOAN', 'HUY'] } })
-      .sort({ hanThanhToan: 1 }).select('phongTroId thang nam hanThanhToan trangThai tongTien daThanhToan').lean(),
+      .sort({ nam: -1, thang: -1, ngayGhi: -1 })
+      .lean(),
+    HoaDon.find({
+      chuTroId,
+      phongTroId: { $in: roomIds },
+      trangThai: { $nin: ['DA_THANH_TOAN', 'HUY'] },
+    })
+      .sort({ hanThanhToan: 1 })
+      .select('phongTroId thang nam hanThanhToan trangThai tongTien daThanhToan')
+      .lean(),
   ]);
-  const buildingMap = new Map(buildings.map((building) => [String(building._id), building.tenDayTro]));
+  const buildingMap = new Map(
+    buildings.map((building) => [String(building._id), building.tenDayTro]),
+  );
   const tenantMap = new Map();
   for (const tenant of tenants) {
     const key = String(tenant.phongId);
@@ -202,7 +283,14 @@ async function layBanDieuPhoiPhong(req, res) {
     const conNo = Math.max(0, invoice.tongTien - invoice.daThanhToan);
     invoiceMap.set(key, [
       ...(invoiceMap.get(key) || []),
-      { _id: invoice._id, thang: invoice.thang, nam: invoice.nam, conNo, hanThanhToan: invoice.hanThanhToan, trangThai: invoice.trangThai },
+      {
+        _id: invoice._id,
+        thang: invoice.thang,
+        nam: invoice.nam,
+        conNo,
+        hanThanhToan: invoice.hanThanhToan,
+        trangThai: invoice.trangThai,
+      },
     ]);
   }
   const data = rooms.map((room) => {

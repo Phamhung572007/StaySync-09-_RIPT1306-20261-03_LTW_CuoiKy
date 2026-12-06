@@ -62,7 +62,9 @@ export default function DangTin() {
   }, [hienThongBao]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => { void taiDuLieu(); }, 0);
+    const timer = window.setTimeout(() => {
+      void taiDuLieu();
+    }, 0);
     return () => window.clearTimeout(timer);
   }, [taiDuLieu]);
 
@@ -229,7 +231,7 @@ export default function DangTin() {
         'success',
         trangThaiMoi === 'DANG_HIEN_THI'
           ? 'Tin đăng đã được hiển thị công khai.'
-          : 'Đã ẩn tin khỏi danh sách tìm kiếm công khai.'
+          : 'Đã ẩn tin khỏi danh sách tìm kiếm công khai.',
       );
       taiDuLieu();
     } catch (err) {
@@ -254,7 +256,8 @@ export default function DangTin() {
         <div>
           <h2 className="td-title">Quản lý Tin đăng cho thuê</h2>
           <p className="td-subtitle">
-            Tạo bài đăng quảng bá phòng trống, cập nhật hình ảnh và bật/tắt hiển thị trên trang tìm phòng
+            Tạo bài đăng quảng bá phòng trống, cập nhật hình ảnh và bật/tắt hiển thị trên trang tìm
+            phòng
           </p>
         </div>
         <button className="td-btn-primary" onClick={moFormTaoTin}>
@@ -330,7 +333,9 @@ export default function DangTin() {
         <div className="td-modal-overlay">
           <div className="td-modal">
             <div className="td-modal-header">
-              <h3 style={{ margin: 0 }}>{idDangSua ? 'Cập nhật tin cho thuê' : 'Tạo tin cho thuê mới'}</h3>
+              <h3 style={{ margin: 0 }}>
+                {idDangSua ? 'Cập nhật tin cho thuê' : 'Tạo tin cho thuê mới'}
+              </h3>
               <button className="td-close-btn" onClick={() => setMoModalForm(false)}>
                 ✕
               </button>
@@ -347,11 +352,14 @@ export default function DangTin() {
                 >
                   {danhSachPhongTrong.map((p) => (
                     <option key={p._id} value={p._id}>
-                      {p.soPhong} - {p.dayTroId?.tenDayTro || 'Dãy trọ'} · {nhanLoaiPhong(p.loaiPhong)} ({p.giaThue?.toLocaleString('vi-VN')} đ)
+                      {p.soPhong} - {p.dayTroId?.tenDayTro || 'Dãy trọ'} ·{' '}
+                      {nhanLoaiPhong(p.loaiPhong)} ({p.giaThue?.toLocaleString('vi-VN')} đ)
                     </option>
                   ))}
                 </select>
-                <small className="td-card-meta">Loại phòng dùng cho tìm kiếm: {nhanLoaiPhong(form.loaiPhong)}</small>
+                <small className="td-card-meta">
+                  Loại phòng dùng cho tìm kiếm: {nhanLoaiPhong(form.loaiPhong)}
+                </small>
               </div>
 
               <div>
@@ -423,7 +431,9 @@ export default function DangTin() {
                   disabled={dangUpload}
                   onChange={handleUploadFileAnh}
                 />
-                {dangUpload && <span style={{ fontSize: '12px', color: '#2563eb' }}> Đang tải ảnh lên...</span>}
+                {dangUpload && (
+                  <span style={{ fontSize: '12px', color: '#2563eb' }}> Đang tải ảnh lên...</span>
+                )}
 
                 <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
                   <input
@@ -457,7 +467,11 @@ export default function DangTin() {
               </div>
 
               <div className="td-modal-footer">
-                <button type="button" className="td-btn-outline" onClick={() => setMoModalForm(false)}>
+                <button
+                  type="button"
+                  className="td-btn-outline"
+                  onClick={() => setMoModalForm(false)}
+                >
                   Hủy
                 </button>
                 <button type="submit" className="td-btn-primary" disabled={dangLuu || dangUpload}>

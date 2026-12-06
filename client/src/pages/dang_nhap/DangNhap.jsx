@@ -1,11 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/useAuth.js';
-import {
-  dangNhapApi,
-  guiMaDangKyApi,
-  xacMinhDangKyApi,
-} from '../../services/tai_khoan_service.js';
+import { dangNhapApi, guiMaDangKyApi, xacMinhDangKyApi } from '../../services/tai_khoan_service.js';
 
 import logoNgoiNha from '../../assets/icons/logo-ngoi-nha.svg';
 import iconEmail from '../../assets/icons/icon-email.svg';
@@ -199,10 +195,38 @@ export default function DangNhap() {
         <div className="auth-building-art">
           <svg viewBox="0 0 400 170" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M0 155 Q200 130 400 155" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" />
-            <rect x="65" y="45" width="75" height="105" stroke="rgba(255,255,255,0.5)" strokeWidth="1.2" />
-            <rect x="140" y="25" width="120" height="125" stroke="rgba(255,255,255,0.65)" strokeWidth="1.4" />
-            <rect x="260" y="45" width="75" height="105" stroke="rgba(255,255,255,0.5)" strokeWidth="1.2" />
-            <rect x="175" y="105" width="50" height="45" stroke="rgba(255,255,255,0.7)" strokeWidth="1.3" />
+            <rect
+              x="65"
+              y="45"
+              width="75"
+              height="105"
+              stroke="rgba(255,255,255,0.5)"
+              strokeWidth="1.2"
+            />
+            <rect
+              x="140"
+              y="25"
+              width="120"
+              height="125"
+              stroke="rgba(255,255,255,0.65)"
+              strokeWidth="1.4"
+            />
+            <rect
+              x="260"
+              y="45"
+              width="75"
+              height="105"
+              stroke="rgba(255,255,255,0.5)"
+              strokeWidth="1.2"
+            />
+            <rect
+              x="175"
+              y="105"
+              width="50"
+              height="45"
+              stroke="rgba(255,255,255,0.7)"
+              strokeWidth="1.3"
+            />
             <path d="M135 25 L200 12 L265 25" stroke="rgba(255,255,255,0.65)" strokeWidth="1.4" />
             <g stroke="rgba(255,255,255,0.45)" strokeWidth="1">
               <rect x="80" y="60" width="14" height="18" />
@@ -240,7 +264,11 @@ export default function DangNhap() {
 
           {/* Hiển thị thông báo lỗi validate hoặc lỗi từ API */}
           {loi && <div className="auth-error">{loi}</div>}
-          {thongBao && <div className="auth-success" role="status">{thongBao}</div>}
+          {thongBao && (
+            <div className="auth-success" role="status">
+              {thongBao}
+            </div>
+          )}
 
           <form className="auth-form" onSubmit={xuLySubmit} noValidate>
             {/* Các trường chỉ hiển thị khi ở chế độ Đăng ký */}
@@ -355,7 +383,9 @@ export default function DangNhap() {
                 </div>
 
                 <div className="auth-role-group">
-                  <label className={`auth-role-option ${form.vaiTro === 'KHACH_THUE' ? 'active' : ''}`}>
+                  <label
+                    className={`auth-role-option ${form.vaiTro === 'KHACH_THUE' ? 'active' : ''}`}
+                  >
                     <input
                       type="radio"
                       name="vaiTro"
@@ -366,7 +396,9 @@ export default function DangNhap() {
                     />
                     Khách thuê trọ
                   </label>
-                  <label className={`auth-role-option ${form.vaiTro === 'CHU_TRO' ? 'active' : ''}`}>
+                  <label
+                    className={`auth-role-option ${form.vaiTro === 'CHU_TRO' ? 'active' : ''}`}
+                  >
                     <input
                       type="radio"
                       name="vaiTro"
@@ -403,7 +435,12 @@ export default function DangNhap() {
                   />
                 </div>
                 <div className="auth-otp-actions">
-                  <button type="button" className="auth-text-btn" onClick={xuLyGuiLaiMa} disabled={dangGui}>
+                  <button
+                    type="button"
+                    className="auth-text-btn"
+                    onClick={xuLyGuiLaiMa}
+                    disabled={dangGui}
+                  >
                     Gửi lại mã
                   </button>
                   <button

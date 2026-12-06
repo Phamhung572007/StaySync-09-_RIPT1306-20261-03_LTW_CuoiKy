@@ -6,7 +6,9 @@ const API_GEO = 'https://provinces.open-api.vn/api/v2';
 let danhSachTinhRequest;
 
 function tenNgan(ten) {
-  return String(ten || '').replace(/^(tỉnh|thành phố)\s+/i, '').trim();
+  return String(ten || '')
+    .replace(/^(tỉnh|thành phố)\s+/i, '')
+    .trim();
 }
 
 async function layJson(url) {
@@ -25,7 +27,12 @@ function layDanhSachTinh() {
   return danhSachTinhRequest;
 }
 
-export default function DiscoveryLocationFilters({ province, ward, onProvinceChange, onWardChange }) {
+export default function DiscoveryLocationFilters({
+  province,
+  ward,
+  onProvinceChange,
+  onWardChange,
+}) {
   const [provinces, setProvinces] = useState([]);
   const [loadingProvinces, setLoadingProvinces] = useState(true);
   const [provinceLoadFailed, setProvinceLoadFailed] = useState(false);
@@ -46,7 +53,9 @@ export default function DiscoveryLocationFilters({ province, ward, onProvinceCha
       .finally(() => {
         if (active) setLoadingProvinces(false);
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
 
   return (
@@ -64,9 +73,13 @@ export default function DiscoveryLocationFilters({ province, ward, onProvinceCha
             onWardChange('');
           }}
         >
-          <option value="">{loadingProvinces ? 'Đang tải tỉnh/thành...' : 'Tất cả tỉnh/thành'}</option>
+          <option value="">
+            {loadingProvinces ? 'Đang tải tỉnh/thành...' : 'Tất cả tỉnh/thành'}
+          </option>
           {provinces.map((item) => (
-            <option key={item.code} value={tenNgan(item.name)}>{tenNgan(item.name)}</option>
+            <option key={item.code} value={tenNgan(item.name)}>
+              {tenNgan(item.name)}
+            </option>
           ))}
         </select>
       </label>
@@ -77,16 +90,22 @@ export default function DiscoveryLocationFilters({ province, ward, onProvinceCha
           className="select"
           aria-label="Phường / Xã"
           value={ward}
-          disabled={!province || loadingWards || loadError && !wards.length}
+          disabled={!province || loadingWards || (loadError && !wards.length)}
           onChange={(event) => onWardChange(event.target.value)}
         >
           <option value="">{loadingWards ? 'Đang tải phường/xã...' : 'Tất cả phường/xã'}</option>
           {wards.map((item) => (
-            <option key={item.code} value={item.name}>{item.name}</option>
+            <option key={item.code} value={item.name}>
+              {item.name}
+            </option>
           ))}
         </select>
       </label>
-      {loadError && <p className="discovery-location-error" role="status">Không tải được danh sách địa điểm. Bạn vẫn có thể tìm trong ô từ khóa.</p>}
+      {loadError && (
+        <p className="discovery-location-error" role="status">
+          Không tải được danh sách địa điểm. Bạn vẫn có thể tìm trong ô từ khóa.
+        </p>
+      )}
     </>
   );
 }
