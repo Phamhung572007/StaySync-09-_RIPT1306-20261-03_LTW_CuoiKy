@@ -12,7 +12,9 @@ import {
 } from '../../components/WorkspaceUI.jsx';
 import { errorMessage, formatDate, formatMoney, idOf, periodOptions } from '../../utils/format.js';
 
+// Trang lập hóa đơn theo kỳ và theo dõi các lần thu tiền của chủ trọ.
 const now = new Date();
+// Các hàm phụ lấy tên phòng/dãy và ghép hóa đơn với thông tin phòng để trình bày.
 function roomName(room) {
   return (
     room?.soPhong ||
@@ -34,6 +36,7 @@ function invoiceRoom(invoice, rooms) {
   );
 }
 
+// Phần chi tiết một hóa đơn: khoản thu, số còn nợ, lịch sử và form nhận thanh toán.
 function InvoiceDetail({ invoice, room, busy, draft, onDraft, onPayment }) {
   const due = Math.max(0, Number(invoice.tongTien || 0) - Number(invoice.daThanhToan || 0));
   const charges = [
@@ -156,6 +159,7 @@ function InvoiceDetail({ invoice, room, busy, draft, onDraft, onPayment }) {
 }
 
 export default function HoaDon() {
+  // State lưu hóa đơn/phòng, kỳ lọc, bộ lọc, khoản tiền nhập và trạng thái tải/lưu.
   const { id: detailId } = useParams();
   const [searchParams] = useSearchParams();
   const roomFilter = searchParams.get('phongTroId') || '';
@@ -172,6 +176,7 @@ export default function HoaDon() {
   const [success, setSuccess] = useState('');
   const [roomError, setRoomError] = useState('');
 
+  // Tải hóa đơn và phòng song song, đồng thời áp dụng bộ lọc kỳ/trạng thái/phòng.
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -203,6 +208,7 @@ export default function HoaDon() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
+  // Cộng tổng tiền hóa đơn, số đã thu và công nợ còn lại trong danh sách đang xem.
   const totals = useMemo(
     () =>
       items.reduce(
@@ -217,6 +223,7 @@ export default function HoaDon() {
       ),
     [items],
   );
+  // Chuẩn bị danh sách dãy và phòng để bộ lọc chỉ hiển thị đúng phạm vi đã chọn.
   const buildings = useMemo(() => {
     const unique = new Map();
     rooms.forEach((room) => {
@@ -234,6 +241,7 @@ export default function HoaDon() {
     [rooms, buildingFilter],
   );
 
+  // Tự động lập hóa đơn cho các phòng đang thuê trong kỳ đã chọn.
   async function createBulk() {
     if (
       !window.confirm(
@@ -257,6 +265,7 @@ export default function HoaDon() {
     }
   }
 
+  // Lập hóa đơn cho riêng phòng đang chọn.
   async function createOne(event) {
     event.preventDefault();
     if (!roomId) return setError('Chọn một phòng trước khi lập hóa đơn.');
@@ -274,6 +283,7 @@ export default function HoaDon() {
     }
   }
 
+  // Ghi nhận một khoản thanh toán, không cho thu vượt số tiền còn nợ.
   async function receivePayment(invoice) {
     const due = Math.max(0, Number(invoice.tongTien || 0) - Number(invoice.daThanhToan || 0));
     const raw = paymentDraft[invoice._id] || String(due);
@@ -299,6 +309,7 @@ export default function HoaDon() {
     }
   }
 
+  // Giao diện tổng hợp tiền, bộ lọc/lập hóa đơn và danh sách hoặc chi tiết hóa đơn.
   return (
     <section className="page">
       <PageHeader

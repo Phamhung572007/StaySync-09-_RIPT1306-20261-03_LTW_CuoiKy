@@ -10,10 +10,12 @@ import {
 } from '../../components/WorkspaceUI.jsx';
 import { errorMessage, formatDate, idOf } from '../../utils/format.js';
 
+// Trang để chủ trọ xem, lọc và phản hồi các đánh giá phòng của người thuê.
 const roomName = (item) =>
   item.phong?.soPhong || item.phong?.tenPhong || `Phòng ${String(item.phongTroId || '').slice(-5)}`;
 
 export default function DanhGiaPhong() {
+  // Lưu danh sách đánh giá, bộ lọc, nội dung phản hồi và trạng thái thao tác.
   const [items, setItems] = useState([]);
   const [filter, setFilter] = useState('');
   const [replies, setReplies] = useState({});
@@ -22,6 +24,7 @@ export default function DanhGiaPhong() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
+  // Tải đánh giá theo trạng thái; điền sẵn nội dung phản hồi đã lưu.
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -49,6 +52,7 @@ export default function DanhGiaPhong() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
+  // Gửi thay đổi trạng thái hoặc phản hồi của một đánh giá lên API.
   async function update(item, payload, message) {
     setBusyId(item._id);
     setError('');
@@ -64,6 +68,7 @@ export default function DanhGiaPhong() {
     }
   }
 
+  // Hiển thị bộ lọc và từng thẻ đánh giá cùng các nút quản lý.
   return (
     <section className="page">
       <PageHeader

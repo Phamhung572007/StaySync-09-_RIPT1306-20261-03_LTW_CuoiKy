@@ -10,15 +10,18 @@ import {
 } from '../../components/WorkspaceUI.jsx';
 import { errorMessage, formatDate, idOf } from '../../utils/format.js';
 
+// Định dạng ngày giờ cho input datetime-local theo múi giờ máy người dùng.
 const asLocalInput = (value) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
+// Lấy tên phòng từ dữ liệu lịch hẹn, có dự phòng khi API chỉ trả mã phòng.
 const roomName = (item) =>
   item.phong?.soPhong || item.phong?.tenPhong || `Phòng ${String(item.phongTroId || '').slice(-5)}`;
 
 export default function LichXem() {
+  // Lưu danh sách lịch hẹn, trạng thái lọc và giờ đề xuất mới cho từng lịch.
   const [items, setItems] = useState([]);
   const [filter, setFilter] = useState('');
   const [newTimes, setNewTimes] = useState({});
@@ -27,6 +30,7 @@ export default function LichXem() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
+  // Tải lịch hẹn theo trạng thái lọc hiện tại.
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -54,6 +58,7 @@ export default function LichXem() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
+  // Gửi thao tác xác nhận, đổi lịch hoặc hủy; sau đó tải lại danh sách.
   async function act(item, action, body = {}) {
     setBusyId(item._id);
     setError('');
@@ -75,6 +80,7 @@ export default function LichXem() {
     }
   }
 
+  // Hiển thị bộ lọc và các thẻ lịch hẹn cùng hành động phù hợp trạng thái.
   return (
     <section className="page">
       <PageHeader

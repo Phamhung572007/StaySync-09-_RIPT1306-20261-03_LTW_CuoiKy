@@ -11,6 +11,8 @@ import {
 } from '../../components/WorkspaceUI.jsx';
 import { errorMessage, formatDate } from '../../utils/format.js';
 
+// Trang quản lý bài viết và sự kiện do chủ trọ tạo, chỉnh sửa, đăng hoặc xóa.
+// BLANK là dữ liệu mặc định cho biểu mẫu tạo mới.
 const BLANK = {
   loaiBaiViet: 'TIN_TUC',
   tieuDe: '',
@@ -22,6 +24,7 @@ const BLANK = {
   ngayBatDauSuKien: '',
   ngayKetThucSuKien: '',
 };
+// Chuyển bài viết từ API sang dạng phù hợp để hiển thị và sửa trong biểu mẫu.
 const toForm = (item) =>
   item
     ? {
@@ -39,6 +42,7 @@ const toForm = (item) =>
     : { ...BLANK };
 const LEGACY_STATUS_LABEL = { DA_AN: 'Đã ẩn', TU_CHOI: 'Từ chối' };
 
+// Quản lý trạng thái giao diện, tải danh sách và xử lý các thao tác CRUD bài viết.
 export default function BangTin() {
   const [items, setItems] = useState([]);
   const [form, setForm] = useState({ ...BLANK });
@@ -50,6 +54,7 @@ export default function BangTin() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
+  // Tải các bài viết thuộc tài khoản chủ trọ hiện tại.
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -68,6 +73,7 @@ export default function BangTin() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [load]);
+  // Mở biểu mẫu trống khi tạo mới hoặc nạp dữ liệu bài viết khi chỉnh sửa.
   function start(item) {
     setEditingId(item?._id || '');
     setForm(toForm(item));
@@ -75,9 +81,11 @@ export default function BangTin() {
     setError('');
     setSuccess('');
   }
+  // Cập nhật trường đang nhập mà vẫn giữ nguyên các trường còn lại.
   function setField(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
   }
+  // Chuẩn hóa dữ liệu biểu mẫu rồi gọi API tạo mới hoặc cập nhật bài viết.
   async function save(event) {
     event.preventDefault();
     setSaving(true);
@@ -104,6 +112,7 @@ export default function BangTin() {
       setSaving(false);
     }
   }
+  // Đổi trạng thái bài viết sang đã đăng để người thuê có thể xem.
   async function publish(item) {
     setPublishingId(item._id);
     setError('');
@@ -118,6 +127,7 @@ export default function BangTin() {
       setPublishingId('');
     }
   }
+  // Hỏi xác nhận trước khi xóa bài viết khỏi hệ thống.
   async function remove(item) {
     if (!window.confirm(`Xóa bài viết “${item.tieuDe}”?`)) return;
     setError('');
@@ -131,6 +141,7 @@ export default function BangTin() {
     }
   }
 
+  // Giao diện gồm khu vực tạo/sửa bài và danh sách bài đã lưu.
   return (
     <section className="page">
       <PageHeader

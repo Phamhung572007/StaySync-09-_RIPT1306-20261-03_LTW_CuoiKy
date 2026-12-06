@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 const ThongBao = require('../models/thong_bao');
 const NguoiThue = require('../models/nguoi_thue');
 
+// Dịch vụ tạo thông báo và tìm tài khoản gắn với hồ sơ người thuê.
+// Loại bỏ ID không hợp lệ/trùng lặp trước khi ghi để tránh lỗi hàng loạt.
 async function guiThongBao({
   nguoiNhanIds,
   nguoiGuiId = null,
@@ -16,6 +18,7 @@ async function guiThongBao({
     mongoose.Types.ObjectId.isValid(id),
   );
   if (!ids.length) return;
+  // Ghi thông báo; lỗi tại đây được ghi log nhưng không làm hỏng nghiệp vụ chính.
   try {
     await ThongBao.insertMany(
       ids.map((id) => ({
@@ -35,6 +38,7 @@ async function guiThongBao({
   }
 }
 
+// Đổi ID hồ sơ người thuê thành ID tài khoản để gửi thông báo đúng người nhận.
 async function layTaiKhoanNguoiThue(nguoiThueIds = []) {
   const ids = nguoiThueIds
     .map((id) =>

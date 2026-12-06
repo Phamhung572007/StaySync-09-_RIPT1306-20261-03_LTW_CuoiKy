@@ -13,6 +13,7 @@ import { errorMessage, formatDate, idOf } from '../../utils/format.js';
 import PublicNavbar from '../../components/PublicNavbar.jsx';
 import './BangTinNguoiThue.css';
 
+// Trang công khai cho người thuê xem các bài viết/sự kiện đã đăng.
 const LOAI_BAI_VIET = {
   TIN_TUC: 'Tin tức',
   SU_KIEN: 'Sự kiện',
@@ -20,11 +21,13 @@ const LOAI_BAI_VIET = {
 };
 
 export default function BangTinNguoiThue() {
+  // State cho danh sách bài, trạng thái tải/lỗi và bộ lọc chỉ xem sự kiện.
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [onlyEvents, setOnlyEvents] = useState(false);
 
+  // Chỉ lấy các bài đã được phép hiển thị trên bảng tin người thuê.
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -45,11 +48,13 @@ export default function BangTinNguoiThue() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
+  // Lọc riêng sự kiện khi người dùng bật tùy chọn tương ứng.
   const displayedItems = useMemo(
     () => (onlyEvents ? items.filter((item) => item.loaiBaiViet === 'SU_KIEN') : items),
     [items, onlyEvents],
   );
 
+  // Hiển thị thanh điều hướng, bộ lọc và thẻ nội dung của từng bài đăng.
   return (
     <>
       <PublicNavbar active="workspace" />

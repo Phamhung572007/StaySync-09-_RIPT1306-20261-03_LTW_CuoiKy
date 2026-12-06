@@ -11,6 +11,7 @@ import { EmptyState, LoadingRows, Notice, PageHeader, Status } from '../../compo
 import { errorMessage, formatDate, idOf } from '../../utils/format.js'
 import './ThongBao.css'
 
+// Trang thông báo dùng chung, thay đổi nhãn và đường quay lại theo vai trò tài khoản.
 const LOAI_THONG_BAO_LABELS = {
   HOA_DON_MOI: 'Hóa đơn mới',
   THANH_TOAN: 'Thanh toán',
@@ -22,6 +23,7 @@ const LOAI_THONG_BAO_LABELS = {
   HE_THONG: 'Hệ thống',
 }
 
+// Chọn biểu tượng phù hợp với nhóm thông báo (hóa đơn, sửa chữa, tin tức...).
 function NotificationIcon({ type }) {
   const Icon = type === 'HOA_DON_MOI' || type === 'THANH_TOAN'
     ? Banknote
@@ -38,6 +40,7 @@ function NotificationIcon({ type }) {
 }
 
 export default function ThongBao() {
+  // State lưu thông báo, số chưa đọc, bộ lọc và trạng thái xử lý.
   const { user } = useAuth()
   const laKhachThue = user?.vaiTro === 'KHACH_THUE'
 
@@ -49,6 +52,7 @@ export default function ThongBao() {
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
 
+  // Tải danh sách thông báo và tổng số chưa đọc cùng lúc.
   const load = useCallback(async () => {
     setLoading(true)
     setError('')
@@ -67,6 +71,7 @@ export default function ThongBao() {
     return () => window.clearTimeout(timer)
   }, [load])
 
+  // Đánh dấu một thông báo đã đọc và báo cho biểu tượng chuông cập nhật số đếm.
   async function markRead(item) {
     setBusyId(item._id)
     setError('')
@@ -83,6 +88,7 @@ export default function ThongBao() {
     }
   }
 
+  // Đánh dấu tất cả thông báo đã đọc, rồi đồng bộ lại danh sách và số chưa đọc.
   async function markAll() {
     if (!unread) return
     setBusyId('all')
@@ -100,6 +106,7 @@ export default function ThongBao() {
     }
   }
 
+  // Giao diện gồm thanh tiêu đề, bộ lọc chưa đọc và danh sách liên kết thông báo.
   return (
     <>
       {laKhachThue && <PublicNavbar active="workspace" />}

@@ -5,6 +5,8 @@ const HopDong = require('../models/hop_dong');
 const NguoiThue = require('../models/nguoi_thue');
 const { taoLoiHttp } = require('../middleware/yeu_cau_quyen_chu_tro');
 
+// Dịch vụ gom dữ liệu cần thiết để lập một hóa đơn tháng cho một phòng.
+// Tạo bản chụp chỉ số/đơn giá để hóa đơn không đổi khi cấu hình giá được sửa sau này.
 function snapshotDongHo(dongHo = {}) {
   return {
     chiSoCu: dongHo.chiSoCu || 0,
@@ -22,6 +24,7 @@ function snapshotDongHo(dongHo = {}) {
   };
 }
 
+// Lấy danh sách người thuê từ hợp đồng; nếu hợp đồng chưa liệt kê thì tìm hồ sơ theo phòng.
 async function layNguoiO({ phongTroId, chuTroId, hopDong }) {
   const nguoiThueIds = [...new Set([
     hopDong?.nguoiThueId,
@@ -36,7 +39,9 @@ async function layNguoiO({ phongTroId, chuTroId, hopDong }) {
   return hoSo.map((item) => item._id);
 }
 
+// Kiểm tra hợp đồng/chỉ số, chọn dịch vụ áp dụng và trả về dữ liệu hóa đơn hoàn chỉnh.
 async function taoDuLieuHoaDon({ phong, chuTroId, thang, nam, ghiChu = '', hanThanhToan }) {
+  // Đọc hợp đồng còn hiệu lực và chỉ số của cùng kỳ song song.
   const [hopDong, chiSo] = await Promise.all([
     HopDong.findOne({ chuTroId, phongTroId: phong._id, trangThai: 'HIEU_LUC' }).lean(),
     ChiSoDienNuoc.findOne({ chuTroId, phongTroId: phong._id, thang, nam }).lean(),
@@ -45,6 +50,7 @@ async function taoDuLieuHoaDon({ phong, chuTroId, thang, nam, ghiChu = '', hanTh
   if (!chiSo) throw taoLoiHttp(422, `Chưa có chỉ số điện nước của phòng ${phong.soPhong || phong.tenPhong || ''} trong kỳ này.`);
 
   const soNguoiSuDung = Math.max(1, Number(chiSo.dien?.soNguoiSuDung || chiSo.nuoc?.soNguoiSuDung || 1));
+  // Ưu tiên giá riêng của dãy; dịch vụ chung chỉ dùng khi dãy chưa có cấu hình riêng.
   const dichVus = await DichVu.find({
     chuTroId,
     dangApDung: true,
@@ -58,6 +64,7 @@ async function taoDuLieuHoaDon({ phong, chuTroId, thang, nam, ghiChu = '', hanTh
     }
   }
 
+  // Tính các dịch vụ khác điện/nước theo phòng hoặc theo số người đang ở.
   const cacKhoanThu = [...daChon.values()]
     .filter((dichVu) => !['DIEN', 'NUOC'].includes(dichVu.loaiDichVu))
     .map((dichVu) => {

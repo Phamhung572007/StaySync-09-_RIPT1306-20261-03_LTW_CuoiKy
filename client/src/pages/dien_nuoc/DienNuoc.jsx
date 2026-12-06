@@ -27,10 +27,12 @@ import {
   updateBulkField,
 } from '../../store/chiSoDienNuocSlice.js';
 
+// Giá trị ban đầu cho form một phòng và từng hàng nhập chỉ số hàng loạt.
 const INITIAL = { dienCu: '', dienMoi: '', nuocCu: '', nuocMoi: '', ghiChu: '' };
 const toInput = (value) => (value == null ? '' : String(value));
 const BULK_FIELDS = ['dienCu', 'dienMoi', 'nuocCu', 'nuocMoi'];
 
+// Kiểm tra hàng nhập hàng loạt: đủ chỉ số, là số không âm và chỉ số mới không giảm.
 function validateBulkRow(row) {
   if (BULK_FIELDS.every((field) => row[field] === '')) return {};
   const errors = {};
@@ -47,6 +49,7 @@ function validateBulkRow(row) {
   return errors;
 }
 
+// Các hàm dưới đây chuẩn hóa tên phòng/dãy để bộ lọc và bảng hiển thị thống nhất.
 function roomName(room) {
   return room?.soPhong || room?.tenPhong || room?.maPhong || `Phòng ${idOf(room).slice(-5)}`;
 }
@@ -61,6 +64,7 @@ function roomLabel(room) {
 }
 
 export default function DienNuoc() {
+  // Dữ liệu nhập hàng loạt nằm trong Redux để giữ bản nháp khi chuyển đổi giao diện.
   const dispatch = useDispatch();
   const {
     period,
@@ -82,6 +86,7 @@ export default function DienNuoc() {
   const [roomError, setRoomError] = useState('');
   const [success, setSuccess] = useState('');
 
+  // Lấy đồng thời danh sách chỉ số của kỳ và phòng hiện có.
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -110,6 +115,7 @@ export default function DienNuoc() {
     }, 0);
     return () => window.clearTimeout(timerId);
   }, [load]);
+  // Tạo tra cứu nhanh theo phòng và danh sách phòng/dãy phù hợp bộ lọc.
   const existing = useMemo(
     () => new Map(records.map((record) => [String(record.phongTroId), record])),
     [records],
@@ -130,6 +136,7 @@ export default function DienNuoc() {
       buildingFilter ? rooms.filter((room) => idOf(room?.dayTroId) === buildingFilter) : rooms,
     [rooms, buildingFilter],
   );
+  // Khi chọn phòng, nạp chỉ số đã lưu hoặc để trống form nếu chưa có bản ghi.
   const selectRoom = useCallback(
     (value) => {
       setRoomId(value);
@@ -151,11 +158,13 @@ export default function DienNuoc() {
     },
     [existing, rooms],
   );
+  // Tự chọn phòng nếu trang được mở từ liên kết có tham số phongTroId.
   useEffect(() => {
     if (!requestedRoomId || !rooms.some((room) => idOf(room) === requestedRoomId)) return undefined;
     const timerId = window.setTimeout(() => selectRoom(requestedRoomId), 0);
     return () => window.clearTimeout(timerId);
   }, [requestedRoomId, rooms, records, selectRoom]);
+  // Cập nhật form đơn; khi sửa hàng loạt thì lưu vào Redux và kiểm tra lại hàng đó.
   const updateForm = (key, value) => setForm((current) => ({ ...current, [key]: value }));
   const updateBulk = (id, key, value) => {
     const nextRow = { ...(bulkRows[id] || INITIAL), [key]: value };
@@ -163,6 +172,7 @@ export default function DienNuoc() {
     dispatch(setBulkRowErrors({ roomId: id, errors: validateBulkRow(nextRow) }));
   };
 
+  // Lưu chỉ số cho một phòng bằng cách tạo mới hoặc cập nhật bản ghi kỳ đó.
   async function submitSingle(event) {
     event.preventDefault();
     if (!roomId) return setError('Chọn phòng trước khi lưu chỉ số.');
@@ -188,6 +198,7 @@ export default function DienNuoc() {
     }
   }
 
+  // Kiểm tra và gửi các hàng nhập hợp lệ; lỗi theo từng phòng được giữ lại để sửa.
   async function submitBulk(event) {
     event.preventDefault();
     const eligibleRooms = visibleRooms.filter((room) => !existing.has(idOf(room)));
@@ -239,6 +250,7 @@ export default function DienNuoc() {
     }
   }
 
+  // Giao diện có bộ lọc kỳ/dãy, form nhập hàng loạt, form từng phòng và lịch sử.
   return (
     <section className="page">
       <PageHeader

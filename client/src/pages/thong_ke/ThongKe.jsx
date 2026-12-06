@@ -20,6 +20,7 @@ import {
 } from '../../components/WorkspaceUI.jsx';
 import { errorMessage, formatMoney, formatNumber } from '../../utils/format.js';
 
+// Bảng điều khiển thống kê phòng, công nợ và doanh thu theo năm.
 const monthNames = [
   'Thg 1',
   'Thg 2',
@@ -35,6 +36,7 @@ const monthNames = [
   'Thg 12',
 ];
 
+// Vẽ biểu đồ cột doanh thu theo tháng; chiều cao cột tỷ lệ với giá trị lớn nhất.
 function RevenueChart({ rows = [] }) {
   const max = Math.max(1, ...rows.map((row) => Number(row.doanhThu) || 0));
   const hasRevenue = rows.some((row) => Number(row.doanhThu) > 0);
@@ -80,6 +82,7 @@ function RevenueChart({ rows = [] }) {
   );
 }
 
+// Chuẩn hóa nhãn phòng/dãy dùng trong bảng, bộ lọc và biểu đồ.
 function roomLabel(room) {
   return (
     room?.phong?.soPhong ||
@@ -88,6 +91,7 @@ function roomLabel(room) {
   );
 }
 
+// Thẻ công nợ dùng trên màn hình nhỏ, có thể chọn để mở chi tiết phòng.
 function MobileRoomRow({ room, selected, onSelect }) {
   const reading = room.chiSoDienNuoc;
   const tenants = room.nguoiThue || [];
@@ -135,6 +139,7 @@ function MobileRoomRow({ room, selected, onSelect }) {
   );
 }
 
+// Bảng chi tiết phòng: người thuê, chỉ số, hóa đơn và liên kết đến nghiệp vụ liên quan.
 function RoomDetail({ room, narrow, closeButtonRef, panelRef, onClose }) {
   if (!room) return null;
   return (
@@ -238,6 +243,7 @@ function RoomDetail({ room, narrow, closeButtonRef, panelRef, onClose }) {
 }
 
 export default function ThongKe() {
+  // State cho số liệu tổng quan, doanh thu, danh sách nợ và điều khiển bộ lọc/chi tiết.
   const [year, setYear] = useState(new Date().getFullYear());
   const [summary, setSummary] = useState(null);
   const [revenue, setRevenue] = useState([]);
@@ -253,6 +259,7 @@ export default function ThongKe() {
   const detailPanelRef = useRef(null);
   const lastRoomTriggerRef = useRef(null);
 
+  // Theo dõi kích thước màn hình để đổi cách mở chi tiết giữa desktop và mobile.
   useEffect(() => {
     const media = window.matchMedia('(max-width: 760px)');
     const update = () => setIsNarrow(media.matches);
@@ -261,6 +268,7 @@ export default function ThongKe() {
     return () => media.removeEventListener('change', update);
   }, []);
 
+  // Khi mở chi tiết trên điện thoại, khóa cuộn nền, hỗ trợ Escape/Tab và trả focus khi đóng.
   useEffect(() => {
     if (!mobileDetailOpen || !isNarrow) return undefined;
     const closeOnEscape = (event) => {
@@ -292,6 +300,7 @@ export default function ThongKe() {
     };
   }, [mobileDetailOpen, isNarrow]);
 
+  // Tải ba nhóm thống kê độc lập; kết quả nào thành công vẫn được hiển thị.
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -314,6 +323,7 @@ export default function ThongKe() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
+  // Tính tỷ lệ lấp đầy, danh sách dãy, công nợ đã lọc và phòng đang chọn.
   const occupancy = useMemo(
     () =>
       summary?.tongSoPhong ? Math.round((summary.phongDangThue / summary.tongSoPhong) * 100) : 0,
@@ -354,6 +364,7 @@ export default function ThongKe() {
     [filteredDebts, selectedRoomId],
   );
 
+  // Trang gồm thẻ tổng quan, bảng công nợ/chi tiết phòng và biểu đồ doanh thu.
   return (
     <section className="page">
       <PageHeader

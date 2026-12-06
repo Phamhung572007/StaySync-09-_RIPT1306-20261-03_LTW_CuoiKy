@@ -1,10 +1,13 @@
+/* Tiêu đề của khung bảng tin và mô tả ngay bên dưới. */
 .tenant-news .panel__heading h2 { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: #293b55; font-size: 13px; }
 .tenant-news .panel__heading h2 svg { color: var(--blue, #2563d9); }
 .tenant-news .panel__heading p { margin: 4px 0 0; color: #687991; font-size: 10px; }
+/* Bố cục bộ lọc và danh sách thẻ bài viết/sự kiện. */
 .tenant-news__filter { display: inline-flex; align-items: center; gap: 7px; color: #52647d; font-size: 12px; white-space: nowrap; }
 .tenant-news__filter input { accent-color: #2563d9; }
 .tenant-news__list { display: grid; }
 .tenant-news__item { display: grid; gap: 10px; padding: 16px; border-top: 1px solid #edf1f6; }
+/* Tiêu đề, loại bài, tóm tắt, ngày sự kiện và nội dung mở rộng của mỗi thẻ. */
 .tenant-news__item-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .tenant-news__item-heading > div { min-width: 0; }
 .tenant-news__item-heading h3 { margin: 4px 0 0; color: #293b55; font-size: 15px; line-height: 1.4; }
@@ -15,6 +18,7 @@
 .tenant-news__content summary { width: fit-content; color: #174ea6; font-weight: 650; cursor: pointer; }
 .tenant-news__content p { margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 600px) {
+  /* Trên màn hình hẹp, xếp tiêu đề thẻ theo chiều dọc để tránh chật ngang. */
   .tenant-news .panel__heading { align-items: flex-start; gap: 10px; }
   .tenant-news__item-heading { flex-direction: column; }
 }

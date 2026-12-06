@@ -1,3 +1,5 @@
+// Tính tiền điện/nước theo bảng bậc hoặc lấy đơn giá bậc 2 áp dụng cho toàn bộ sản lượng.
+// Kết quả gồm tổng tiền và chi tiết từng bậc để lưu vào chỉ số/hóa đơn.
 function tinhTienBacThang(tieuThu, bacGia, heSoDinhMuc = 1, cachApGia = 'BAC_THANG') {
   if (!Number.isFinite(tieuThu) || tieuThu < 0) {
     throw new TypeError('Sản lượng tiêu thụ phải là số không âm.');
@@ -9,6 +11,7 @@ function tinhTienBacThang(tieuThu, bacGia, heSoDinhMuc = 1, cachApGia = 'BAC_THA
     throw new TypeError('Cần cấu hình ít nhất một bậc giá.');
   }
 
+  // Một số dịch vụ dùng giá bậc 2 cố định thay vì cộng dồn nhiều bậc.
   if (cachApGia === 'DON_GIA_BAC_2') {
     const bacHai = bacGia.find((bac) => bac.bac === 2);
     if (!bacHai) throw new TypeError('Bảng giá chưa cấu hình đơn giá bậc 2.');
@@ -32,6 +35,7 @@ function tinhTienBacThang(tieuThu, bacGia, heSoDinhMuc = 1, cachApGia = 'BAC_THA
     throw new TypeError('Cách áp giá điện/nước không được hỗ trợ.');
   }
 
+  // Sắp xếp và kiểm tra các khoảng bậc, sau đó phân bổ sản lượng vào từng bậc.
   const cacBac = [...bacGia].sort((a, b) => a.nguongTu - b.nguongTu);
   const chiTietBac = [];
   let tongTien = 0;
@@ -50,6 +54,7 @@ function tinhTienBacThang(tieuThu, bacGia, heSoDinhMuc = 1, cachApGia = 'BAC_THA
       throw new TypeError(`Khoảng tiêu thụ của bậc ${index + 1} không liên tục hoặc không hợp lệ.`);
     }
 
+    // Nhân ngưỡng với định mức rồi tính phần tiêu thụ nằm trong bậc hiện tại.
     const nguongTu = nguongTuCoDinh * heSoDinhMuc;
     const nguongDen = Number.isFinite(nguongDenCoDinh)
       ? nguongDenCoDinh * heSoDinhMuc
